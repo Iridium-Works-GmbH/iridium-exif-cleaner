@@ -17,17 +17,24 @@ var pathStyle = fyne.TextStyle{Monospace: true, Italic: true}
 func FileCard(
 	uri fyne.URI,
 	hasExif bool,
-	keys int,
+	hasXMP bool,
+	hasIPTC bool,
+	exifKeys int,
+	xmpKeys int,
+	iptcKeys int,
 ) fyne.CanvasObject {
 	name := makeName(uri.Name())
 	path := makePath(uri.Path())
 
+	totalBefore := exifKeys + xmpKeys + iptcKeys
+	hasAnyMetadata := hasExif || hasXMP || hasIPTC
+	
 	var amount *canvas.Text
-	if hasExif {
-		label := fmt.Sprintf("Contains: %d", keys)
+	if hasAnyMetadata {
+		label := fmt.Sprintf("Contains: %d", totalBefore)
 		amount = canvas.NewText(label, theme.WarningColor())
 	} else {
-		label := fmt.Sprintf("Removed: %d", keys)
+		label := fmt.Sprintf("Removed: %d", totalBefore)
 		amount = canvas.NewText(label, theme.SuccessColor())
 	}
 
@@ -35,7 +42,7 @@ func FileCard(
 
 	// icons have to be fresh pointers
 	rightContent := widget.NewIcon(theme.NewSuccessThemedResource(theme.ConfirmIcon()))
-	if hasExif {
+	if hasAnyMetadata {
 		rightContent = widget.NewIcon(theme.NewErrorThemedResource(theme.WarningIcon()))
 	}
 

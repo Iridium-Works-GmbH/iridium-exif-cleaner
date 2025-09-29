@@ -1,17 +1,15 @@
 # Iridium EXIF Cleaner
 
-Remove EXIF metadata from your photos to protect your privacy. Simple drag-and-drop interface with both GUI and command-line options.
+Remove EXIF, XMP, and IPTC metadata from your photos to protect your privacy. Simple drag-and-drop interface with both GUI and command-line options.
 
 ![Iridium EXIF Cleaner Screenshot](misc/screenshot.png)
 
-## Why Remove EXIF Data?
+## Why Remove Metadata?
 
-EXIF metadata can contain sensitive information like:
-- GPS coordinates (where the photo was taken)
-- Camera model and settings
-- Date and time stamps
-- Software used to edit the photo
-- Copyright and artist information
+Photo metadata can contain sensitive information like:
+- **EXIF**: GPS coordinates, camera model/settings, date/time stamps
+- **XMP**: Creator information, editing software, document IDs, keywords
+- **IPTC**: Copyright, byline, caption, location details, contact information
 
 ## Quick Start
 
@@ -38,6 +36,7 @@ make cli
 
 ## Features
 
+- **Comprehensive Metadata Removal**: Removes EXIF, XMP, and IPTC metadata
 - **Drag & Drop**: Simply drop photos onto the app
 - **Real-time Processing**: See files being cleaned as you drop them
 - **Privacy First**: All processing happens locally on your computer
@@ -62,7 +61,7 @@ These signed builds:
 If you prefer to build locally or need to modify the code:
 
 #### Prerequisites
-- Go 1.23.2+ 
+- Go 1.23.2+
 - Fyne toolkit (for GUI builds)
 
 #### Build Commands
@@ -90,7 +89,7 @@ For details on macOS code signing and notarization, see our blog post: http://ww
 The GUI shows a clean interface where you can:
 - Drop multiple files at once
 - See processing status for each file
-- View how many EXIF fields were removed
+- View how many metadata fields were removed (EXIF, XMP, IPTC)
 - Files are processed automatically in the background
 
 ### Command Line Examples
@@ -112,10 +111,34 @@ for file in *.jpg; do ./build/iridium-exif-cleaner-cli "$file"; done
 - **Open Source**: Full source code available for inspection
 - **Secure**: Original files are safely backed up during processing
 
-## Supported Formats
+## Troubleshooting
 
-- **JPEG** (.jpg, .jpeg) - Full EXIF removal
-- **PNG** (.png) - Metadata cleaning
+### Log Files
+
+The GUI application creates detailed logs for troubleshooting:
+- **Location**: `~/.config/iridium-exif-cleaner/debug.log`
+- **Contents**: File processing activities, errors, and debug information
+- **Note**: CLI version outputs directly to terminal (no log file)
+
+Check the log file if you encounter issues with file processing or unexpected behavior.
+
+## Supported Formats & Metadata Types
+
+### JPEG Files (.jpg, .jpeg)
+- **EXIF**: Complete removal of camera data, GPS, timestamps, etc.
+- **XMP**: Removal of Adobe/creator metadata, keywords, document IDs
+- **IPTC**: Removal of copyright, captions, location data, contact info
+
+### PNG Files (.png)
+- **EXIF**: Complete removal of embedded EXIF data
+- **XMP/IPTC**: Not supported (JPEG-only formats)
+
+## Known Limitations
+
+- **Format Support**: Only JPEG and PNG files are supported
+- **XMP/IPTC**: Only available for JPEG files (not PNG, TIFF, or other formats)
+- **RAW Files**: Not supported (Canon CR2, Nikon NEF, Sony ARW, etc.)
+- **Other Formats**: HEIC, WebP, TIFF, and other image formats are not supported
 
 ## Build Options
 
@@ -132,3 +155,22 @@ For developers and technical users, see [CLAUDE.md](CLAUDE.md) for:
 - Build system details
 - Development workflow
 - Code organization
+
+### Testing
+
+Developers can run the end-to-end test script to verify functionality:
+
+```bash
+# Run comprehensive metadata test
+./test_metadata.sh
+```
+
+This script:
+- Tests all metadata types (EXIF, XMP, IPTC) on a sample JPEG
+- Verifies before/after cleaning results
+- Checks file integrity and size reduction
+- Requires `all_three.original.jpg` test file with all metadata types
+
+Of course, the double-check can be faulty so i'd recommend triple-checking against some other tool for specific data you need removed. A simple issue for "xyz file didn't work" with what didn't get cleaned properly is greatly appreciated.
+
+I would include images in the repo for automated testing, but i'm not sure about the legal implications. Tip: Stock images often are full of accreditation metadata.

@@ -2,8 +2,10 @@ package state
 
 import (
 	"iridium-exif-cleaner/pkg/exif"
+	"iridium-exif-cleaner/pkg/iptc"
 	"iridium-exif-cleaner/pkg/storage"
 	"iridium-exif-cleaner/pkg/ui"
+	"iridium-exif-cleaner/pkg/xmp"
 	"maps"
 	"sync"
 
@@ -16,8 +18,12 @@ type DropFile struct {
 	path             string
 	name             string
 	before_exif_keys int
+	before_xmp_keys  int
+	before_iptc_keys int
 
 	hasExif bool
+	hasXMP  bool
+	hasIPTC bool
 }
 
 type DropFiles struct {
@@ -74,10 +80,32 @@ func (q *DropFiles) AppendItems(uris []fyne.URI) {
 	added := []*DropFile{}
 	q.mu.Lock()
 	for _, uri := range uris {
-		hasExif, size, err := exif.HasExif(uri.Path())
+		hasExif, exifSize, err := exif.HasExif(uri.Path())
 		if err != nil {
 			q.mu.Unlock()
 			panic(err)
+		}
+
+		hasXMP, err := xmp.HasXMP(uri.Path())
+		if err != nil {
+			q.mu.Unlock()
+			panic(err)
+		}
+
+		hasIPTC, err := iptc.HasIPTC(uri.Path())
+		if err != nil {
+			q.mu.Unlock()
+			panic(err)
+		}
+
+		// For now, set counts to 1 if metadata exists, 0 otherwise
+		xmpCount := 0
+		if hasXMP {
+			xmpCount = 1
+		}
+		iptcCount := 0
+		if hasIPTC {
+			iptcCount = 1
 		}
 
 		item := &DropFile{
@@ -85,13 +113,18 @@ func (q *DropFiles) AppendItems(uris []fyne.URI) {
 			path:             uri.Path(),
 			name:             uri.Name(),
 			hasExif:          hasExif,
-			before_exif_keys: size,
+			hasXMP:           hasXMP,
+			hasIPTC:          hasIPTC,
+			before_exif_keys: exifSize,
+			before_xmp_keys:  xmpCount,
+			before_iptc_keys: iptcCount,
 		}
 
 		q.files[item.path] = item
 		added = append(added, item)
 
-		card := ui.FileCard(uri, item.hasExif, item.before_exif_keys)
+		card := ui.FileCard(uri, item.hasExif, item.hasXMP, item.hasIPTC, 
+			item.before_exif_keys, item.before_xmp_keys, item.before_iptc_keys)
 		q.widget.Add(card)
 	}
 	q.mu.Unlock()
@@ -115,7 +148,8 @@ func (q *DropFiles) Refresh() {
 	for _, item := range q.files {
 		q.files[item.path] = item
 		storage.LogDebug("%s, %#v", item.path, item.hasExif)
-		card := ui.FileCard(item.uri, item.hasExif, item.before_exif_keys)
+		card := ui.FileCard(item.uri, item.hasExif, item.hasXMP, item.hasIPTC,
+			item.before_exif_keys, item.before_xmp_keys, item.before_iptc_keys)
 		q.widget.Add(card)
 	}
 	q.mu.RUnlock()
