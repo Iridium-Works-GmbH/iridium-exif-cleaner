@@ -8,6 +8,7 @@ deps:
 	go mod tidy
 
 gui: deps
+	rm -rf $(BUILD_DIR)
 	mkdir -p $(BUILD_DIR)
 	fyne package --src cmd/gui --name $(APP_NAME)
 	mv $(APP_NAME).app "$(BUILD_DIR)/${DOTAPP}"
