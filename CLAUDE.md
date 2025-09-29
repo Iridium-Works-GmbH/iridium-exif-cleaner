@@ -37,7 +37,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 4. **Persistent Storage**: App state and processed files saved to `~/.config/iridium-exif-cleaner/`
 
 ### Data Flow
-1. GUI: Files dragged → queue → background processing → UI updates
+1. GUI: Files dragged → queue → background processing → UI updates (resizable window)
 2. CLI: Direct file processing with optional dry-run mode
 3. EXIF cleaning dispatches to format-specific handlers based on file extension
 

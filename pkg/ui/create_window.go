@@ -1,6 +1,8 @@
 package ui
 
-import "fyne.io/fyne/v2"
+import (
+	"fyne.io/fyne/v2"
+)
 
 const windowTitle = "Iridium EXIF Cleaner"
 
@@ -11,7 +13,7 @@ func CreateWindow(
 	window := app.NewWindow(windowTitle)
 
 	window.Resize(dimensions)
-	window.SetFixedSize(true)
+	window.SetFixedSize(false)
 
 	return window
 }
